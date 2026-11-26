@@ -1,0 +1,74 @@
+/* ==========================================================================
+   custom.css: change the look of the calculator here.
+   This file loads after the built-in styles, so whatever you set here wins.
+   Delete a line (or the whole file) to go back to the default look.
+   ========================================================================== */
+
+/* ---- Fonts -------------------------------------------------------------
+   Maple Mono, loaded from jsDelivr (it isn't on Google Fonts).
+   One @import per weight: 400 regular, 500 medium, 600 semibold, 700 bold.
+   --sans is most text, --mono is numbers. Both use Maple Mono here.
+   To use only for numbers, put a different font back in --sans,
+   e.g. "IBM Plex Sans" from https://fonts.google.com
+   Always keep a fallback after your font, in case it fails to load.     */
+
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.6/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.6/500.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.6/600.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.6/700.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.2.6/400-italic.css");
+
+:root {
+  --sans: "Maple Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --mono: "Maple Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+/* Monospace runs wider, so tighten the big title a touch */
+h1 { letter-spacing: -0.03em; }
+
+/* ---- Colours: light mode = Tokyo Night Day -----------------------------
+   Any CSS colour works: #hex, rgb(), hsl(), or names like "tomato".
+   The "-soft" colours are blends of the theme colour into the background. */
+
+:root {
+  --bg: #d0d5e3;          /* page background         (Day bg_dark)        */
+  --surface: #e1e2e7;     /* cards and tables        (Day bg)             */
+  --ink: #3760bf;         /* main text               (Day fg)             */
+  --muted: #6172b0;       /* secondary text, labels  (Day fg_dark)        */
+  --line: #c4c8da;        /* borders and dividers    (Day bg_highlight)   */
+  --accent: #2e7de9;      /* tabs, bars, slider      (Day blue)           */
+  --accent-soft: #c9d7ef; /* "what you need" boxes                        */
+  --good: #587539;        /* "Passed"                (Day green)          */
+  --good-soft: #d0dac8;
+  --warn: #b15c00;        /* "to go"                 (Day orange)         */
+  --warn-soft: #e6d6c8;
+  --bad: #c64343;         /* "out of reach", clear   (Day red1; the bright
+                             red #f52a65 is too faint on this background) */
+  --bad-soft: #ecccd6;
+}
+
+/* ---- Colours: dark mode = Tokyo Night (Night) --------------------------
+   Used when someone's phone or computer is set to dark mode.
+   Keep these two blocks the same as each other.                          */
+
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #16161e; --surface: #1a1b26; --ink: #c0caf5; --muted: #a9b1d6; --line: #292e42;
+  --accent: #7aa2f7; --accent-soft: #283457;
+  --good: #9ece6a; --good-soft: #222b22; --warn: #e0af68; --warn-soft: #2d2820;
+  --bad: #f7768e; --bad-soft: #32202b;
+} }
+:root[data-theme="dark"] {
+  --bg: #16161e; --surface: #1a1b26; --ink: #c0caf5; --muted: #a9b1d6; --line: #292e42;
+  --accent: #7aa2f7; --accent-soft: #283457;
+  --good: #9ece6a; --good-soft: #222b22; --warn: #e0af68; --warn-soft: #2d2820;
+  --bad: #f7768e; --bad-soft: #32202b;
+}
+
+/* ---- Want light mode only? ---------------------------------------------
+   Delete both dark-mode blocks above and remove the "/*" and "*/" around
+   the next line.                                                          */
+/* :root { color-scheme: light; } */
+
+/* ---- Other easy tweaks (remove the comment markers to use) ------------ */
+/* h1 { font-size: 2.2rem; }                          bigger title          */
+/* .card, .sec { border-radius: 4px; }                squarer corners       */
+/* .wrap { max-width: 1300px; }                       wider page            */
