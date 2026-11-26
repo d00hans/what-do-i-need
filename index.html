@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Enter your marks and see what you need on the final to pass or hit a target grade.">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style><title>What Do I Need on the Final?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: grade sheet on the left, a sticky "what you need" panel on the right; stacks with the panel first on phones */
+:root {
+  --bg: #eef1f5; --surface: #ffffff; --ink: #121821; --muted: #5a6577; --line: #d9dfe8;
+  --accent: #1d5bd0; --accent-soft: #e3ecfc;
+  --good: #187245; --good-soft: #e1f3e8; --warn: #9a5200; --warn-soft: #fbefdc; --bad: #b3261e; --bad-soft: #fbe4e2;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1218; --surface: #161c25; --ink: #e6eaf1; --muted: #98a3b5; --line: #2a3341;
+  --accent: #82a8ff; --accent-soft: #1c2a45;
+  --good: #63d49c; --good-soft: #15301f; --warn: #f0b25a; --warn-soft: #382a12; --bad: #ff8d84; --bad-soft: #3b1a18; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1218; --surface: #161c25; --ink: #e6eaf1; --muted: #98a3b5; --line: #2a3341;
+  --accent: #82a8ff; --accent-soft: #1c2a45;
+  --good: #63d49c; --good-soft: #15301f; --warn: #f0b25a; --warn-soft: #382a12; --bad: #ff8d84; --bad-soft: #3b1a18; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1140px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+.lede { color: var(--muted); margin: 6px 0 0; max-width: 64ch; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 20px; padding: 4px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; width: fit-content; max-width: 100%; }
+.tabs a { padding: 7px 16px; border-radius: 7px; color: var(--muted); text-decoration: none; font-weight: 600; display: grid; line-height: 1.25; }
+.tabs a small { font: 500 0.7rem var(--mono); opacity: 0.8; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { background: var(--accent); color: var(--surface); }
+.tabs a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 24px; align-items: start; }
+@media (max-width: 880px) { .grid { grid-template-columns: minmax(0, 1fr); } .panel { order: -1; position: static !important; } }
+
+.sheet { display: grid; gap: 20px; min-width: 0; }
+.sec { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sec > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.sec h2 { font-size: 1.05rem; }
+.sec .meta { color: var(--muted); font-size: 0.85rem; }
+.sec h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  padding: 12px 18px 4px; font-weight: 600; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto 108px; gap: 12px; align-items: center; padding: 7px 18px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row label { min-width: 0; }
+.row .w { color: var(--muted); font-size: 0.8rem; margin-left: 6px; white-space: nowrap; }
+.score { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.score input { width: 64px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+  color: var(--ink); font: 500 0.92rem var(--mono); text-align: right; }
+.score input.poss { width: 56px; background: transparent; color: var(--muted); }
+.score input::placeholder { color: var(--muted); opacity: 0.6; }
+.earned { text-align: right; font-size: 0.85rem; }
+.earned.pending { color: var(--muted); font-family: var(--sans); font-style: italic; }
+.earned .drop { color: var(--warn); font-family: var(--sans); font-size: 0.78rem; }
+@media (max-width: 520px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .row label { grid-column: 1 / -1; }
+  .earned { text-align: left; }
+}
+
+.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.card h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+.req { display: grid; gap: 6px; }
+.req + .req { margin-top: 14px; }
+.req .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.req .name { font-weight: 600; }
+.pill { font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--good-soft); color: var(--good); }
+.pill.todo { background: var(--warn-soft); color: var(--warn); }
+.bar { position: relative; height: 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+.bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); }
+.bar .fill.ok { background: var(--good); }
+.bar .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.req .sub { font-size: 0.82rem; color: var(--muted); }
+
+.final .answer { display: grid; gap: 2px; padding: 12px 14px; border-radius: 9px; background: var(--accent-soft); }
+.final .answer + .answer { margin-top: 10px; }
+.final .answer .lbl { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.final .answer .val { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.final .answer .val small { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+.final .answer.no { background: var(--bad-soft); }
+.final .answer.no .val { color: var(--bad); font-size: 1.1rem; font-family: var(--sans); }
+.final .answer.yes .val { color: var(--good); font-size: 1.15rem; font-family: var(--sans); }
+#target { width: 56px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface);
+  color: var(--ink); font: 500 0.85rem var(--mono); text-align: right; }
+.assume { margin-top: 16px; display: grid; gap: 6px; font-size: 0.86rem; }
+.assume input[type="range"] { width: 100%; accent-color: var(--accent); }
+.msg { margin-top: 14px; font-size: 0.88rem; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.msg.warn { background: var(--warn-soft); color: var(--ink); }
+.msg.ok { background: var(--good-soft); }
+.per-q { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+
+.notes { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.85rem; display: grid; gap: 6px; }
+.tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+button.clear { font: 600 0.82rem var(--sans); color: var(--bad); background: transparent; border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+button.clear:hover { background: var(--bad-soft); }
+@media (prefers-reduced-motion: no-preference) { .bar .fill { transition: width .25s ease; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <h1>What do I need on the final?</h1>
+  <p class="lede">Pick your course and copy your marks from the Points column on your Brightspace Grades page. Leave anything you haven't done yet blank, even if Brightspace shows it as 0. Your marks stay in your own browser, so nobody else can see them.</p>
+
+  <nav class="tabs" id="tabs" aria-label="Course"></nav>
+
+  <div class="grid">
+    <div class="sheet" id="sheet"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+// Item builder: names, points possible, weights (number or per-item array), section key, group label, extra flags
+const L = (n, names, poss, w, sec, group, extra) => names.map((nm, i) => Object.assign({ id: n + (i + 1), name: nm, p: poss[i], w: Array.isArray(w) ? w[i] : w, sec, group }, extra || {}));
+const R = (n, a) => Array(n).fill(a);
+
+const COURSES = {
+  wireless: {
+    name: "Wireless", code: "CST8317", overall: 50,
+    sections: [
+      { key: "practical", label: "Labs & skills", min: 17.5 },
+      { key: "theory", label: "Quizzes & exams", min: 32.5 }
+    ],
+    notes: [
+      "Passing needs 32.5 on quizzes and exams, 17.5 on labs and SBAs, and 50 overall.",
+      "Each lab and SBA is one mark: add the Practical and Questions points from Brightspace together. For example, Lab 7 at 6/10 and 7/7 is 13/17.",
+      "The final isn't on Brightspace yet. The course grade sheet lists it at 30%, out of 30."
+    ],
+    items: [
+      ...L("lab", ["Lab 1","Lab 2","Lab 3","Lab 4","Lab 5","Lab 6","Lab 7","Lab 8","Lab 9"],
+        [20,20,18,15,15,18,17,15,15], [2.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5], "practical", "Labs (practical + questions)"),
+      ...L("sba", ["SBA 1","SBA 2"], [27,25], 10, "practical", "Skills-based assessments (practical + questions)"),
+      ...L("q", ["Lecture 1 Quiz","Lecture 2 Quiz","Lecture 3 Quiz","Lecture 4 Quiz","Lecture 5 Quiz","Lecture 6 Quiz","Lecture 7 Quiz","Lecture 8 Quiz","Lecture 9 Quiz","Lecture 10 Quiz"], [10,10,15,12,10,10,6,12,7,6], [...R(9, 1.5), 2], "theory", "Lecture quizzes"),
+      { id: "mid", name: "Midterm", p: 20, w: 20, sec: "theory", group: "Exams" },
+      { id: "final", name: "Final exam", p: 30, w: 30, sec: "theory", group: "Exams", final: true }
+    ]
+  },
+  aen: {
+    name: "AEN", code: "CST8378", overall: 50,
+    sections: [
+      { key: "practical", label: "Labs & SBA", min: 20 },
+      { key: "theory", label: "Quizzes & exams", min: 30 }
+    ],
+    notes: [
+      "Passing needs 30 on quizzes and exams, 20 on labs and the SBA, and 50 overall.",
+      "Lab attendance is mandatory. Missing a lab can mean an F no matter what your marks are.",
+      "Quizzes are out of 100 on Brightspace. Right now Brightspace splits the 20% across Quizzes 1–7 only. This page uses the course sheet's 2.22% for each of the 9 quizzes.",
+      "The final is out of 20 points on Brightspace. Change \"out of\" to the number of questions once you know it."
+    ],
+    items: [
+      ...L("lab", ["Lab01 – STP Modifications","Lab02 – MST","Lab03 – VTP","Lab04 – EtherChannel","Lab05 – Static Routes","Lab06 – Single Area OSPF","Lab07 – Multi-Area OSPF IPv4","Lab08 – Multi-Area OSPF IPv6","Lab09 – eBGP","Lab10 – MP-BGP"], R(10, 2), 2, "practical", "Labs"),
+      { id: "sba", name: "SBA", p: 20, w: 20, sec: "practical", group: "Skills-based assessment" },
+      ...L("q", ["Q1 – L2 Forwarding","Q2 – STP","Quiz#3 – VTP, EtherChannel","Quiz#4 – IP Routing","Quiz#5 – OSPF 1","Quiz#6 – OSPF 2","Quiz#7 – BGP","Quiz#8 – QoS","Quiz #9 – Network Automation"], R(9, 100), 2.22, "theory", "Quizzes"),
+      { id: "mid", name: "Midterm", p: 20, w: 20, sec: "theory", group: "Exams" },
+      { id: "final", name: "Final exam", p: 20, w: 20, sec: "theory", group: "Exams", final: true }
+    ]
+  },
+  netsec: {
+    name: "NetSec", code: "CST8249", overall: 50, keep: 5,
+    sections: [
+      { key: "practical", label: "Labs & SBAs", min: 22.5 },
+      { key: "theory", label: "Quizzes & exams", min: 27.5 }
+    ],
+    notes: [
+      "Brightspace shows 0 for work that hasn't been marked yet. Leave those blank here.",
+      "Only your best 5 of the 6 quizzes count.",
+      "Weights come from the course outline: labs 15%, SBAs 30%, quizzes 20%, midterm 15%, final 20%.",
+      "The outline doesn't list separate passing minimums, so this page assumes 50% of each side. Check with your professor."
+    ],
+    items: [
+      ...L("vm", ["VM Lab-1 – Mininet, Wireshark","VM Lab-2 – NMAP","VM Lab-3 – Cracking Passwords","VM Lab-4 – IDS, Firewalls","VM Lab-5 – Hashing, Encryption","VM Lab-6 – Investigate Malware","VM Lab-7 – Root Access (HIDS)","VM Lab-8 – Data Exfiltration","VM Lab-9 – Compromised Host","VM Lab-10 – Malware Exploit"], R(10, 100), [1,1,1.25,1.25,1.25,1.25,1.25,2,1.25,1.25], "practical", "VM labs"),
+      ...L("pt", ["PT-Lab 1 – Secure Cisco Routers","PT-Lab 2 – Configure ZPF","PT-Lab 3 – Site-to-Site VPN"], R(3, 100), 0.75, "practical", "Packet Tracer labs"),
+      ...L("sba", ["SBA-1 (IOS SBA)","SBA-2 (Security Onion SBA)"], [100,100], 15, "practical", "Practical skills assessments"),
+      ...L("q", ["Theory Quiz 1","Theory Quiz 2","Theory Quiz 3","Theory Quiz 4","Theory Quiz 5","Theory Quiz 6"], R(6, 10), 4, "theory", "Quizzes (best 5 of 6)", { drop: true }),
+      { id: "mid", name: "Midterm Exam", p: 50, w: 15, sec: "theory", group: "Exams" },
+      { id: "final", name: "Final Exam", p: 100, w: 20, sec: "theory", group: "Exams", final: true }
+    ]
+  },
+  cloud: {
+    name: "Cloud", code: "CST8248", overall: 50,
+    sections: [
+      { key: "assign", label: "Labs & assignments", min: null },
+      { key: "project", label: "Project", min: null },
+      { key: "part", label: "Participation", min: null },
+      { key: "exams", label: "Exams", min: null }
+    ],
+    notes: [
+      "The course outline only asks for 50 overall. It lists no separate minimums for each part.",
+      "Weights come from Brightspace: assignments 30%, project 35%, participation 5%, midterm 10%, final 20%.",
+      "The final is out of 25 points on Brightspace."
+    ],
+    items: [
+      ...L("lab", ["Lab 1","Lab 2","Lab 3","Lab 5","PaaS","Lab 6"], [1,10,10,10,10,3], [1,5,2,1,7,2], "assign", "Labs"),
+      ...L("ndg", ["NDG Segment 1","NDG Segment 2"], [1,1], 1, "assign", "NDG"),
+      { id: "report", name: "Technical Report or In-Class Presentation", p: 100, w: 10, sec: "assign", group: "Report" },
+      { id: "demo", name: "Project Demo", p: 70, w: 26, sec: "project", group: "Project" },
+      { id: "value", name: "Value Added", p: 30, w: 9, sec: "project", group: "Project" },
+      { id: "part", name: "Participation & Discussion", p: 5, w: 5, sec: "part", group: "Participation" },
+      { id: "mid", name: "Midterm", p: 50, w: 10, sec: "exams", group: "Exams" },
+      { id: "final", name: "Final Exam", p: 25, w: 20, sec: "exams", group: "Exams", final: true }
+    ]
+  }
+};
+const KEY = "what-do-i-need-v1";
+
+let state = { course: "wireless", target: 80, assume: 80, grades: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.grades) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const num = x => { if (x === "" || x == null) return null; const n = parseFloat(x); return isNaN(n) ? null : n; };
+const ent = (ck, id) => ((state.grades[ck] || {})[id]) || {};
+const poss = (ck, it) => { const p = num(ent(ck, it.id).p); return p && p > 0 ? p : it.p; };
+const done = (ck, it) => num(ent(ck, it.id).o) !== null;
+const sc = (ck, it, a, f) => done(ck, it) ? num(ent(ck, it.id).o) / poss(ck, it) : (it.final ? f : a);
+const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, "") || "0";
+
+// Weighted total of one section; pending items score a, the final scores f. full = maximum possible.
+function total(ck, sec, a, f, full) {
+  const c = COURSES[ck]; let t = 0; const d = [];
+  for (const it of c.items) {
+    if (it.sec !== sec) continue;
+    const s = full ? 1 : sc(ck, it, a, f);
+    if (it.drop) d.push(s * it.w); else t += s * it.w;
+  }
+  if (d.length) { d.sort((x, y) => y - x); t += d.slice(0, c.keep).reduce((x, y) => x + y, 0); }
+  return t;
+}
+const grand = (ck, a, f) => COURSES[ck].sections.reduce((s, x) => s + total(ck, x.key, a, f), 0);
+// Smallest x in [0,1] where ok(x) holds (ok is monotonic); null if even 1 fails
+function solve(ok) {
+  if (!ok(1)) return null;
+  if (ok(0)) return 0;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; ok(m) ? hi = m : lo = m; }
+  return hi;
+}
+function droppedId(ck) {
+  const g = COURSES[ck].items.filter(i => i.drop);
+  if (!g.length || !g.every(i => done(ck, i))) return null;
+  return g.reduce((lo, i) => sc(ck, i, 0, 0) < sc(ck, lo, 0, 0) ? i : lo).id;
+}
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = Object.entries(COURSES).map(([k, c]) =>
+    `<a href="#${k}" ${k === state.course ? 'aria-current="page"' : ""}>${c.name}<small>${c.code}</small></a>`).join("");
+}
+
+function renderSheet() {
+  const ck = state.course, c = COURSES[ck];
+  let html = "";
+  for (const s of c.sections) {
+    const max = total(ck, s.key, 0, 0, true);
+    html += `<section class="sec"><header><h2>${s.label}</h2><span class="meta num">${s.min != null ? `need ${fmt(s.min)} of ${fmt(max)}` : `worth ${fmt(max)}%`}</span></header>`;
+    let group = null;
+    for (const it of c.items.filter(i => i.sec === s.key)) {
+      if (it.group !== group) { group = it.group; html += `<h3>${esc(group)}</h3>`; }
+      const e = ent(ck, it.id), oid = `o-${ck}-${it.id}`;
+      html += `<div class="row" data-id="${it.id}">
+        <label for="${oid}">${esc(it.name)}<span class="w num">${fmt(it.w)}%</span></label>
+        <div class="score"><input id="${oid}" class="obt" type="number" inputmode="decimal" step="any" min="0" placeholder="—" value="${esc(e.o ?? "")}" aria-label="${esc(it.name)} mark">
+        <span>/</span><input id="p-${ck}-${it.id}" class="poss" type="number" inputmode="decimal" step="any" min="0" placeholder="${it.p}" value="${esc(e.p ?? "")}" aria-label="${esc(it.name)} out of"></div>
+        <output class="earned num" for="${oid}"></output></div>`;
+    }
+    html += `</section>`;
+  }
+  html += `<div class="tools"><span>Saved in this browser only.</span><button class="clear" id="clear" type="button">Clear ${c.name} marks</button></div>`;
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = html;
+  sheet.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    const id = inp.closest(".row").dataset.id;
+    const g = state.grades[ck] = state.grades[ck] || {};
+    const e = g[id] = g[id] || {};
+    e[inp.classList.contains("poss") ? "p" : "o"] = inp.value;
+    save(); update();
+  }));
+  let armed = null;
+  document.getElementById("clear").addEventListener("click", ev => {
+    const b = ev.currentTarget;
+    if (!armed) { b.textContent = "Click again to clear"; armed = setTimeout(() => { armed = null; b.textContent = `Clear ${c.name} marks`; }, 3000); return; }
+    clearTimeout(armed); state.grades[ck] = {}; save(); renderSheet(); update();
+  });
+}
+
+function update() {
+  const ck = state.course, c = COURSES[ck], a = state.assume / 100;
+  const drop = droppedId(ck);
+  document.querySelectorAll("#sheet .row").forEach(row => {
+    const it = c.items.find(i => i.id === row.dataset.id), out = row.querySelector(".earned");
+    if (!done(ck, it)) { out.className = "earned pending"; out.textContent = "not done"; return; }
+    out.className = "earned num";
+    out.innerHTML = it.id === drop ? `<span class="drop">dropped</span>` : `${fmt(sc(ck, it, 0, 0) * it.w)} <span style="color:var(--muted)">/ ${fmt(it.w)}</span>`;
+  });
+
+  const fin = c.items.find(i => i.final), fp = poss(ck, fin);
+  const finSec = fin.sec;
+
+  // Where you stand now (unfinished work counts as 0)
+  const reqs = c.sections.filter(s => s.min != null).map(s => ({ name: s.label, v: total(ck, s.key, 0, 0), max: total(ck, s.key, 0, 0, true), min: s.min }));
+  const gmax = c.sections.reduce((t, s) => t + total(ck, s.key, 0, 0, true), 0);
+  reqs.push({ name: "Overall", v: grand(ck, 0, 0), max: gmax, min: c.overall });
+  const reqHtml = reqs.map(r => {
+    const met = r.v >= r.min - 1e-9;
+    return `<div class="req"><div class="top"><span class="name">${r.name}</span>
+      <span class="pill ${met ? "ok" : "todo"}">${met ? "Passed" : fmt(r.min - r.v) + " to go"}</span></div>
+      <div class="bar" aria-hidden="true"><div class="fill ${met ? "ok" : ""}" style="width:${Math.min(100, r.v / r.max * 100)}%"></div>
+      <div class="mark" style="left:${r.min / r.max * 100}%"></div></div>
+      <div class="sub num">${fmt(r.v)} of ${fmt(r.max)} · need ${fmt(r.min)}</div></div>`;
+  }).join("");
+
+  // What the final needs, with all other unfinished work at a
+  const finMin = (c.sections.find(s => s.key === finSec) || {}).min;
+  const passF = solve(f => (finMin == null || total(ck, finSec, a, f) >= finMin - 1e-9) && grand(ck, a, f) >= c.overall - 1e-9);
+  const tgtF = solve(f => grand(ck, a, f) >= state.target - 1e-9);
+  const answer = (label, f, okWord) => {
+    if (f === null) return `<div class="answer no"><span class="lbl">${label}</span><span class="val">Out of reach with these numbers</span></div>`;
+    const q = Math.ceil(f * fp - 1e-9);
+    if (q === 0) return `<div class="answer yes"><span class="lbl">${label}</span><span class="val">${okWord}</span></div>`;
+    return `<div class="answer"><span class="lbl">${label}</span><span class="val num">${q} <small>/ ${fmt(fp)} &nbsp;(${Math.round(q / fp * 100)}%)</small></span></div>`;
+  };
+
+  let finalHtml;
+  if (done(ck, fin)) {
+    finalHtml = `<div class="msg">Your final is entered. If the rest of your unfinished work comes in at ${state.assume}%, you'll finish around <b class="num">${fmt(grand(ck, a, 0), 1)}</b>.</div>`;
+  } else {
+    finalHtml = answer("To pass", passF, "Nothing. You're already covered") +
+      answer(`To finish with <input id="target" type="number" min="50" max="100" step="1" value="${state.target}" aria-label="Target final grade">`, tgtF, "Nothing. You're already there");
+    finalHtml += `<div class="per-q">Each mark on the final is worth <span class="num">${fmt(fin.w / fp, 3)}</span> ${fin.w / fp === 1 ? "point" : "points"} of your course grade.</div>`;
+  }
+
+  // Sections the final can't help with
+  const msgs = c.sections.filter(s => s.min != null && s.key !== finSec).map(s => {
+    const now = total(ck, s.key, 0, 0);
+    if (now >= s.min - 1e-9) return `<div class="msg ok">${s.label}: already passed. The final can't help or hurt it.</div>`;
+    const need = solve(x => total(ck, s.key, x, 0) >= s.min - 1e-9);
+    if (need === null) return `<div class="msg warn">${s.label}: even 100% on the rest won't reach the ${fmt(s.min)} minimum.</div>`;
+    return `<div class="msg ${a < need ? "warn" : ""}">${s.label}: the final doesn't count here. You need about <b class="num">${Math.ceil(need * 100)}%</b> on average across what's left.</div>`;
+  }).join("");
+
+  document.getElementById("panel").innerHTML = `
+    <div class="card final"><h2>On the ${c.name} final</h2>${finalHtml}
+      <div class="assume"><label for="assume">Assuming you get <b class="num">${state.assume}%</b> on everything else you haven't done yet</label>
+      <input id="assume" type="range" min="0" max="100" step="5" value="${state.assume}"></div>
+      ${msgs}</div>
+    <div class="card"><h2>Where you stand right now</h2>${reqHtml}</div>
+    <div class="card"><h2>About ${c.name}</h2><ul class="notes">${c.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+
+  const rng = document.getElementById("assume");
+  rng.addEventListener("input", () => { state.assume = +rng.value; save(); update(); document.getElementById("assume").focus(); });
+  const tg = document.getElementById("target");
+  if (tg) tg.addEventListener("change", () => { state.target = Math.max(50, Math.min(100, +tg.value || 80)); save(); update(); });
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  if (COURSES[h]) state.course = h;
+  else if (!COURSES[state.course]) state.course = "wireless";
+  save(); renderTabs(); renderSheet(); update();
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+
+</body>
+</html>
