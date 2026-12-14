@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Enter your marks and see what you need on the final to pass or hit a target grade.">
+<meta name="description" content="Enter your marks and see what you need on the final to pass or hit a target grade, plus your projected GPA.">
 <style>
 :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
-</style><title>What Do I Need on the Final?</title>
+</style>
+<title>What Do I Need on the Final?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -115,6 +116,51 @@ button.clear { font: 600 0.82rem var(--sans); color: var(--bad); background: tra
   border-radius: 7px; padding: 6px 12px; cursor: pointer; }
 button.clear:hover { background: var(--bad-soft); }
 @media (prefers-reduced-motion: no-preference) { .bar .fill { transition: width .25s ease; } }
+
+/* GPA view */
+.grow { display: grid; grid-template-columns: minmax(0, 1fr) 84px 92px 52px 52px 76px 30px; gap: 10px; align-items: center; padding: 9px 18px; }
+.grow + .grow { border-top: 1px solid var(--line); }
+.grow.head { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; padding-block: 10px 6px; }
+.gname { min-width: 0; font-weight: 600; display: grid; }
+.gname small { font: 400 0.78rem var(--mono); color: var(--muted); }
+.gname small.flag { font-family: var(--sans); color: var(--warn); }
+.gname input { font: 600 0.95rem var(--sans); }
+.cell { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
+.cell > span { display: none; }
+.grow input { width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+  color: var(--ink); font: 500 0.92rem var(--mono); text-align: right; }
+.grow .gname input { text-align: left; }
+.grow input::placeholder { color: var(--muted); opacity: 0.75; }
+.glet { color: var(--ink); font-size: 1rem; }
+.glet.f { color: var(--bad); }
+.gpts { color: var(--ink); }
+button.x { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; }
+button.x:hover { color: var(--bad); background: var(--bad-soft); }
+button.add { margin: 10px 18px 16px; font: 600 0.85rem var(--sans); color: var(--accent); background: transparent; border: 1px dashed var(--line);
+  border-radius: 7px; padding: 7px 14px; cursor: pointer; }
+button.add:hover { background: var(--accent-soft); }
+.scale { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.scale td { padding: 3px 0; border-bottom: 1px solid var(--line); }
+.scale td:nth-child(2) { font-weight: 600; text-align: center; }
+.scale td:last-child { text-align: right; }
+.gpa-big { font: 600 2.6rem var(--mono); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.backup { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; font-size: 0.88rem; }
+.backup summary { cursor: pointer; font-weight: 600; }
+.backup p { color: var(--muted); margin: 10px 0; }
+.backup textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink);
+  font: 0.78rem var(--mono); word-break: break-all; resize: vertical; }
+.bbtns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.bbtns button { font: 600 0.82rem var(--sans); color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+.bbtns button:hover { background: var(--accent-soft); }
+#bmsg { color: var(--muted); }
+@media (max-width: 680px) {
+  .grow { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+  .grow.head { display: none; }
+  .gname { grid-column: 1 / -1; }
+  .cell { flex-direction: column; align-items: stretch; gap: 2px; }
+  .cell > span { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  button.x { grid-column: 3; justify-self: end; }
+}
 </style>
 
 <link rel="stylesheet" href="custom.css">
@@ -122,14 +168,33 @@ button.clear:hover { background: var(--bad-soft); }
 <body>
 <div class="wrap">
   <h1>What do I need on the final?</h1>
-  <p class="lede">Pick your course and copy your marks from the Points column on your Brightspace Grades page. Leave anything you haven't done yet blank, even if Brightspace shows it as 0. Your marks stay in your own browser, so nobody else can see them.</p>
+  <p class="lede">Pick your course and copy your marks from the Points column on your Brightspace Grades page. Leave anything you haven't done yet blank, even if Brightspace shows it as 0. Your marks are private. If you're signed in to Claude they're saved to your account, otherwise they stay in this browser. Use the backup code at the bottom to move them between devices.</p>
 
   <nav class="tabs" id="tabs" aria-label="Course"></nav>
 
-  <div class="grid">
+  <div class="grid" id="calcView">
     <div class="sheet" id="sheet"></div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
+
+  <div class="grid" id="gpaView" hidden>
+    <div class="sheet">
+      <section class="sec">
+        <header><h2>Your courses</h2><span class="meta">Grades are worked out from your marks on each course tab</span></header>
+        <div id="gpaRows"></div>
+        <button class="add" id="gpaAdd" type="button">+ Add another course</button>
+      </section>
+      <p class="lede" style="font-size:0.85rem">Leave <b>Grade</b> blank to use the projection, or type your own. <b>Final</b> is what you expect on that final exam. GPA is weighted by course hours, which are listed as "Normative hours" on each course outline. Missing a passing minimum counts as an F.</p>
+    </div>
+    <aside class="panel" id="gpaPanel" aria-live="polite"></aside>
+  </div>
+
+  <details class="backup" id="backup">
+    <summary>Back up or move your marks</summary>
+    <p>This code holds all your marks and GPA settings. Copy it somewhere safe, or paste it here on another device or browser and press <b>Load code</b>.</p>
+    <textarea id="bcode" rows="3" spellcheck="false" aria-label="Backup code"></textarea>
+    <div class="bbtns"><button type="button" id="bcopy">Copy code</button><button type="button" id="bload">Load code</button><span id="bmsg" aria-live="polite"></span></div>
+  </details>
 </div>
 
 <script>
@@ -147,13 +212,15 @@ const COURSES = {
     notes: [
       "Passing needs 32.5 on quizzes and exams, 17.5 on labs and SBAs, and 50 overall.",
       "Each lab and SBA is one mark: add the Practical and Questions points from Brightspace together. For example, Lab 7 at 6/10 and 7/7 is 13/17.",
-      "The final isn't on Brightspace yet. The course grade sheet lists it at 30%, out of 30."
+      "The final isn't on Brightspace yet. The course grade sheet lists it at 30%, out of 30.",
+      "The bonus quiz is an extra 1% on top of the 100%. Leave it blank if you didn't write it: it counts as 0, never as an assumed mark."
     ],
     items: [
       ...L("lab", ["Lab 1","Lab 2","Lab 3","Lab 4","Lab 5","Lab 6","Lab 7","Lab 8","Lab 9"],
         [20,20,18,15,15,18,17,15,15], [2.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5], "practical", "Labs (practical + questions)"),
       ...L("sba", ["SBA 1","SBA 2"], [27,25], 10, "practical", "Skills-based assessments (practical + questions)"),
       ...L("q", ["Lecture 1 Quiz","Lecture 2 Quiz","Lecture 3 Quiz","Lecture 4 Quiz","Lecture 5 Quiz","Lecture 6 Quiz","Lecture 7 Quiz","Lecture 8 Quiz","Lecture 9 Quiz","Lecture 10 Quiz"], [10,10,15,12,10,10,6,12,7,6], [...R(9, 1.5), 2], "theory", "Lecture quizzes"),
+      { id: "bonus", name: "Bonus quiz (LockDown Browser)", p: 20, w: 1, sec: "theory", group: "Bonus", bonus: true },
       { id: "mid", name: "Midterm", p: 20, w: 20, sec: "theory", group: "Exams" },
       { id: "final", name: "Final exam", p: 30, w: 30, sec: "theory", group: "Exams", final: true }
     ]
@@ -187,6 +254,7 @@ const COURSES = {
     notes: [
       "Brightspace shows 0 for work that hasn't been marked yet. Leave those blank here.",
       "Only your best 5 of the 6 quizzes count.",
+      "The final is 50 questions (44 multiple choice, 6 true/false), so it's entered out of 50. Each question is worth 0.4% of the course.",
       "Weights come from the course outline: labs 15%, SBAs 30%, quizzes 20%, midterm 15%, final 20%.",
       "The outline doesn't list separate passing minimums, so this page assumes 50% of each side. Check with your professor."
     ],
@@ -196,7 +264,7 @@ const COURSES = {
       ...L("sba", ["SBA-1 (IOS SBA)","SBA-2 (Security Onion SBA)"], [100,100], 15, "practical", "Practical skills assessments"),
       ...L("q", ["Theory Quiz 1","Theory Quiz 2","Theory Quiz 3","Theory Quiz 4","Theory Quiz 5","Theory Quiz 6"], R(6, 10), 4, "theory", "Quizzes (best 5 of 6)", { drop: true }),
       { id: "mid", name: "Midterm Exam", p: 50, w: 15, sec: "theory", group: "Exams" },
-      { id: "final", name: "Final Exam", p: 100, w: 20, sec: "theory", group: "Exams", final: true }
+      { id: "final", name: "Final Exam", p: 50, w: 20, sec: "theory", group: "Exams", final: true }
     ]
   },
   cloud: {
@@ -228,13 +296,33 @@ const KEY = "what-do-i-need-v1";
 
 let state = { course: "wireless", target: 80, assume: 80, grades: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.grades) state = Object.assign(state, s); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+// Saving: always to this browser; also to the viewer's private Claude-account storage when the page can reach it
+let cloud = null, cloudTimer = 0, cloudBusy = false, cloudAgain = false, booted = false, localEdits = false;
+let cloudNote = "Saved in this browser only.";
+const setNote = t => { cloudNote = t; const el = document.getElementById("saveNote"); if (el) el.textContent = t; };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  if (booted) localEdits = true;
+  if (cloud) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 800); }
+};
+async function pushCloud() {
+  if (!cloud) return;
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true;
+  try { await cloud.set({ state: JSON.stringify(state), at: Date.now() }); setNote("Saved to your Claude account."); }
+  catch (e) {
+    if (e && e.code === "invalid_argument") { cloud = null; setNote("Saved in this browser only."); }
+    else setNote("Couldn't reach your account. Saved in this browser for now.");
+  }
+  cloudBusy = false;
+  if (cloudAgain) { cloudAgain = false; pushCloud(); }
+}
 
 const num = x => { if (x === "" || x == null) return null; const n = parseFloat(x); return isNaN(n) ? null : n; };
 const ent = (ck, id) => ((state.grades[ck] || {})[id]) || {};
 const poss = (ck, it) => { const p = num(ent(ck, it.id).p); return p && p > 0 ? p : it.p; };
 const done = (ck, it) => num(ent(ck, it.id).o) !== null;
-const sc = (ck, it, a, f) => done(ck, it) ? num(ent(ck, it.id).o) / poss(ck, it) : (it.final ? f : a);
+const sc = (ck, it, a, f) => done(ck, it) ? num(ent(ck, it.id).o) / poss(ck, it) : (it.final ? f : it.bonus ? 0 : a);
 const fmt = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, "") || "0";
 
 // Weighted total of one section; pending items score a, the final scores f. full = maximum possible.
@@ -242,7 +330,7 @@ function total(ck, sec, a, f, full) {
   const c = COURSES[ck]; let t = 0; const d = [];
   for (const it of c.items) {
     if (it.sec !== sec) continue;
-    const s = full ? 1 : sc(ck, it, a, f);
+    const s = full ? (it.bonus ? 0 : 1) : sc(ck, it, a, f);
     if (it.drop) d.push(s * it.w); else t += s * it.w;
   }
   if (d.length) { d.sort((x, y) => y - x); t += d.slice(0, c.keep).reduce((x, y) => x + y, 0); }
@@ -265,8 +353,103 @@ function droppedId(ck) {
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 function renderTabs() {
+  const onGpa = state.view === "gpa";
   document.getElementById("tabs").innerHTML = Object.entries(COURSES).map(([k, c]) =>
-    `<a href="#${k}" ${k === state.course ? 'aria-current="page"' : ""}>${c.name}<small>${c.code}</small></a>`).join("");
+    `<a href="#${k}" ${!onGpa && k === state.course ? 'aria-current="page"' : ""}>${c.name}<small>${c.code}</small></a>`).join("") +
+    `<a href="#gpa" ${onGpa ? 'aria-current="page"' : ""}>GPA<small>all courses</small></a>`;
+}
+
+// ---- GPA (Algonquin policy AA14 scale) ----
+const SCALE = [[90,"A+",4.0],[85,"A",3.8],[80,"A-",3.6],[77,"B+",3.3],[73,"B",3.0],[70,"B-",2.7],[67,"C+",2.3],[63,"C",2.0],[60,"C-",1.7],[57,"D+",1.4],[53,"D",1.2],[50,"D-",1.0],[0,"F",0]];
+const bandOf = g => SCALE.find(s => Math.round(g) >= s[0]);
+const DEFAULT_HOURS = 56;
+
+function courseGrade(ck) {
+  const c = COURSES[ck], r = (state.gpa || {})[ck] || {}, a = state.assume / 100;
+  const fe = num(r.fin), f = (fe == null ? state.assume : fe) / 100;
+  const proj = grand(ck, a, f);
+  const missMin = c.sections.some(s => s.min != null && total(ck, s.key, a, f) < s.min - 1e-9);
+  const ov = num(r.ov);
+  return { proj, grade: ov == null ? proj : ov, fail: ov == null && missMin, marks: c.items.some(i => done(ck, i)), finalDone: done(ck, c.items.find(i => i.final)) };
+}
+
+function renderGpa() {
+  state.gpa = state.gpa || {}; state.gpaExtra = state.gpaExtra || [];
+  const head = `<div class="grow head"><span>Course</span><span>Final</span><span>Grade %</span><span>Letter</span><span>Points</span><span>Hours</span><span></span></div>`;
+  const courseRows = Object.entries(COURSES).map(([ck, c]) => {
+    const r = state.gpa[ck] || {};
+    return `<div class="grow" data-ck="${ck}">
+      <div class="gname"><span>${c.name}</span><small class="gsub">${c.code}</small></div>
+      <label class="cell"><span>Final %</span><input id="gf-${ck}" data-f="fin" type="number" inputmode="decimal" min="0" max="100" step="any" value="${esc(r.fin ?? "")}" aria-label="${c.name} expected final exam %"></label>
+      <label class="cell"><span>Grade %</span><input id="gg-${ck}" data-f="ov" type="number" inputmode="decimal" min="0" max="100" step="any" value="${esc(r.ov ?? "")}" aria-label="${c.name} course grade %"></label>
+      <div class="cell"><span>Letter</span><b class="glet"></b></div>
+      <div class="cell"><span>Points</span><b class="gpts num"></b></div>
+      <label class="cell"><span>Hours</span><input id="gh-${ck}" data-f="hrs" type="number" inputmode="numeric" min="0" step="1" placeholder="${DEFAULT_HOURS}" value="${esc(r.hrs ?? "")}" aria-label="${c.name} course hours"></label>
+      <span></span></div>`;
+  }).join("");
+  const extraRows = state.gpaExtra.map((x, i) => `<div class="grow" data-x="${i}">
+      <div class="gname"><input id="gxn-${i}" data-f="name" type="text" placeholder="Course name" value="${esc(x.name ?? "")}" aria-label="Extra course name"></div>
+      <div class="cell"><span>Final %</span>—</div>
+      <label class="cell"><span>Grade %</span><input id="gxg-${i}" data-f="ov" type="number" inputmode="decimal" min="0" max="100" step="any" value="${esc(x.ov ?? "")}" aria-label="Extra course grade %"></label>
+      <div class="cell"><span>Letter</span><b class="glet"></b></div>
+      <div class="cell"><span>Points</span><b class="gpts num"></b></div>
+      <label class="cell"><span>Hours</span><input id="gxh-${i}" data-f="hrs" type="number" inputmode="numeric" min="0" step="1" placeholder="${DEFAULT_HOURS}" value="${esc(x.hrs ?? "")}" aria-label="Extra course hours"></label>
+      <button class="x" type="button" aria-label="Remove this course">×</button></div>`).join("");
+  const box = document.getElementById("gpaRows");
+  box.innerHTML = head + courseRows + extraRows;
+  box.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    const row = inp.closest(".grow");
+    const tgt = row.dataset.ck ? (state.gpa[row.dataset.ck] = state.gpa[row.dataset.ck] || {}) : state.gpaExtra[+row.dataset.x];
+    tgt[inp.dataset.f] = inp.value; save(); updateGpa();
+  }));
+  box.querySelectorAll("button.x").forEach(b => b.addEventListener("click", () => {
+    state.gpaExtra.splice(+b.closest(".grow").dataset.x, 1); save(); renderGpa();
+  }));
+  updateGpa();
+}
+
+function updateGpa() {
+  let pts = 0, hrs = 0, counted = 0;
+  document.querySelectorAll("#gpaRows .grow:not(.head)").forEach(row => {
+    let g, fail = false, h;
+    if (row.dataset.ck) {
+      const ck = row.dataset.ck, cg = courseGrade(ck), r = state.gpa[ck] || {};
+      g = cg.grade; fail = cg.fail;
+      row.querySelector('[data-f="ov"]').placeholder = cg.marks ? fmt(cg.proj, 1) : "";
+      const fin = row.querySelector('[data-f="fin"]');
+      fin.placeholder = cg.finalDone ? "done" : state.assume; fin.disabled = cg.finalDone;
+      const sub = row.querySelector(".gsub");
+      sub.className = "gsub" + (cg.marks ? "" : " flag");
+      sub.textContent = cg.marks ? COURSES[ck].code : "Not counted: no marks entered";
+      h = num(r.hrs);
+      if (!cg.marks && num(r.ov) == null) g = null;
+    } else {
+      const x = state.gpaExtra[+row.dataset.x] || {};
+      g = num(x.ov); h = num(x.hrs);
+    }
+    const let_ = row.querySelector(".glet"), p_ = row.querySelector(".gpts");
+    if (g == null) { let_.textContent = "—"; p_.textContent = "—"; let_.className = "glet"; return; }
+    const band = fail ? [0, "F", 0] : bandOf(g);
+    let_.textContent = band[1]; let_.className = "glet" + (band[1] === "F" ? " f" : "");
+    let_.title = fail ? "Projected to miss a passing minimum" : "";
+    p_.textContent = band[2].toFixed(1);
+    h = h == null ? DEFAULT_HOURS : h;
+    pts += band[2] * h; hrs += h; counted++;
+  });
+  const gpa = hrs ? pts / hrs : null;
+  const good = gpa != null && gpa >= 1.7 - 1e-9;
+  document.getElementById("gpaPanel").innerHTML = `
+    <div class="card final"><h2>Projected term GPA</h2>
+      <div class="answer ${gpa == null ? "" : good ? "" : "no"}"><span class="lbl">Across ${counted} course${counted === 1 ? "" : "s"}</span>
+        <span class="gpa-big">${gpa == null ? "—" : gpa.toFixed(2)}</span><span class="lbl">out of 4.0</span></div>
+      ${gpa == null ? "" : `<div class="msg ${good ? "ok" : "warn"}">${good ? "That's good academic standing (1.70 or higher)." : "Below 1.70 means academic probation. Check the courses marked F or with low grades."}</div>`}
+      <div class="assume"><label for="gassume">Assuming you get <b class="num">${state.assume}%</b> on everything you haven't done yet</label>
+      <input id="gassume" type="range" min="0" max="100" step="5" value="${state.assume}"></div>
+    </div>
+    <div class="card"><h2>Algonquin grade scale</h2>
+      <table class="scale num"><tbody>${SCALE.map(s => `<tr><td>${s[0] === 0 ? "0–49" : s[0] + "+"}</td><td>${s[1]}</td><td>${s[2].toFixed(1)}</td></tr>`).join("")}</tbody></table></div>`;
+  const rng = document.getElementById("gassume");
+  rng.addEventListener("input", () => { state.assume = +rng.value; save(); updateGpa(); document.getElementById("gassume").focus(); });
 }
 
 function renderSheet() {
@@ -287,7 +470,7 @@ function renderSheet() {
     }
     html += `</section>`;
   }
-  html += `<div class="tools"><span>Saved in this browser only.</span><button class="clear" id="clear" type="button">Clear ${c.name} marks</button></div>`;
+  html += `<div class="tools"><span id="saveNote">${esc(cloudNote)}</span><button class="clear" id="clear" type="button">Clear ${c.name} marks</button></div>`;
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = html;
   sheet.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
@@ -376,12 +559,66 @@ function update() {
 
 function route() {
   const h = location.hash.slice(1);
-  if (COURSES[h]) state.course = h;
-  else if (!COURSES[state.course]) state.course = "wireless";
-  save(); renderTabs(); renderSheet(); update();
+  if (h === "gpa") state.view = "gpa";
+  else if (COURSES[h]) { state.course = h; state.view = "calc"; }
+  if (!COURSES[state.course]) state.course = "wireless";
+  const onGpa = state.view === "gpa";
+  document.getElementById("calcView").hidden = onGpa;
+  document.getElementById("gpaView").hidden = !onGpa;
+  save(); renderTabs();
+  if (onGpa) renderGpa(); else { renderSheet(); update(); }
 }
 window.addEventListener("hashchange", route);
 route();
+booted = true;
+
+const rerender = () => { renderTabs(); if (state.view === "gpa") renderGpa(); else { renderSheet(); update(); } };
+const hasMarks = () => Object.values(state.grades || {}).some(g => Object.keys(g || {}).length) || Object.keys(state.gpa || {}).length > 0 || (state.gpaExtra || []).length > 0;
+const adopt = s => {
+  if (!s || typeof s !== "object" || typeof s.grades !== "object") return false;
+  const keep = { course: state.course, view: state.view };
+  state = Object.assign(state, s, keep);
+  return true;
+};
+
+// Load saved marks from the viewer's Claude account, if available (not on GitHub Pages or when signed out)
+(async () => {
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc("data/users/" + id + "/calc");
+    const snap = await ref.get();
+    if (snap.exists) {
+      if (!localEdits) {
+        let s = null; try { s = JSON.parse(snap.data().state); } catch (e) {}
+        if (adopt(s)) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} rerender(); }
+        cloud = ref; setNote("Saved to your Claude account.");
+      } else { cloud = ref; pushCloud(); }
+    } else if (!snap.metadata.fromCache) {
+      cloud = ref;
+      if (hasMarks()) pushCloud(); else setNote("Saved to your Claude account.");
+    }
+  } catch (e) {}
+})();
+
+// Backup code: everything in one copyable string
+const toCode = () => btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, target: state.target, assume: state.assume, grades: state.grades, gpa: state.gpa || {}, gpaExtra: state.gpaExtra || [] }))));
+const bcode = document.getElementById("bcode"), bmsg = document.getElementById("bmsg");
+document.getElementById("backup").addEventListener("toggle", e => { if (e.currentTarget.open) { bcode.value = toCode(); bmsg.textContent = ""; } });
+document.getElementById("bcopy").addEventListener("click", async () => {
+  bcode.value = toCode(); bcode.select();
+  try { await navigator.clipboard.writeText(bcode.value); bmsg.textContent = "Copied."; }
+  catch (e) { bmsg.textContent = "Selected. Press Ctrl+C (or Cmd+C) to copy."; }
+});
+document.getElementById("bload").addEventListener("click", () => {
+  let s = null;
+  try { s = JSON.parse(decodeURIComponent(escape(atob(bcode.value.trim())))); } catch (e) {}
+  if (!adopt(s)) { bmsg.textContent = "That code didn't work. Check you copied all of it."; return; }
+  save(); rerender(); bcode.value = toCode(); bmsg.textContent = "Loaded.";
+});
 </script>
 
 </body>

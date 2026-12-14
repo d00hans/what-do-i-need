@@ -5,4 +5,6 @@ Enter your marks from Brightspace and it shows what you need on the final to pas
 
 Marks are saved only in your own browser. Nothing is sent anywhere.
 
-Link straight to a course with `#wireless`, `#aen`, `#netsec` or `#cloud` at the end of the URL.
+The GPA tab projects your term GPA across all your courses, using Algonquin's grade scale (policy AA14).
+
+Link straight to a course with `#wireless`, `#aen`, `#netsec`, `#cloud`, or `#gpa` at the end of the URL.
